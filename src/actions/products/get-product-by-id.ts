@@ -1,0 +1,35 @@
+import { tesloApi } from "../../config/api/tesloApi"
+import { Gender, Product } from "../../domain/entities/product"
+import type { TesloProduct } from "../../infraestructure/interfaces/teslo-product.response"
+import { ProductMapper } from "../../infraestructure/mappers/product.mapper"
+
+const emptyProduct: Product = {
+    id: '',
+    title: 'Nuevo Producto',
+    description: '',
+    price: 0,
+    images: [],
+    slug: '',
+    gender: Gender.Unisex,
+    sizes: [],
+    stock: 0,
+    tags: []
+}
+
+
+export const getProductsById = async( id: string ):Promise<Product> => {
+
+    if (id === "new") return emptyProduct
+
+    try {
+        
+        const { data } = await tesloApi.get<TesloProduct>(`/products/${id}`)
+
+        return ProductMapper.tesloProductToEntity(data)
+
+    } catch (error) {
+        console.log(error)
+        throw new Error('Error gettting product id')
+    }
+
+}
